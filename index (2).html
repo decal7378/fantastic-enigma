@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Врата смысла</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0b0b0b;
+            color: #c0c0c0;
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(0,255,200,0.05);
+        }
+        .hidden { display: none; }
+        .tab-header {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            color: #555;
+            padding: 0.5rem 1.2rem;
+            font-family: inherit;
+            cursor: not-allowed;
+            border-radius: 6px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        .tab-btn.active {
+            border-color: #00e6b0;
+            color: #00e6b0;
+            cursor: pointer;
+            background: #0f1f1a;
+        }
+        .tab-btn.unlocked {
+            border-color: #3a7a6a;
+            color: #8aeecc;
+            cursor: pointer;
+        }
+        .tab-btn.unlocked:hover {
+            background: #1a2f28;
+        }
+        .panel {
+            background: #121212;
+            padding: 2rem;
+            border-radius: 8px;
+            border-left: 3px solid #2a2a2a;
+            min-height: 300px;
+        }
+        .riddle {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #e0e0e0;
+        }
+        .hint {
+            font-size: 0.85rem;
+            color: #5a6a6a;
+            margin: 0.5rem 0 1.2rem 0;
+            border-left: 2px solid #2a3a3a;
+            padding-left: 1rem;
+            cursor: help;
+        }
+        input {
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            color: #c0c0c0;
+            padding: 0.6rem 1rem;
+            width: 70%;
+            font-family: inherit;
+            border-radius: 4px;
+        }
+        button {
+            background: #1a2a2a;
+            border: 1px solid #2a4a4a;
+            color: #8aeecc;
+            padding: 0.6rem 1.5rem;
+            font-family: inherit;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #0f2a22;
+            border-color: #00e6b0;
+        }
+        .message {
+            margin-top: 1.2rem;
+            padding: 0.8rem;
+            background: #0f1a1a;
+            border-radius: 4px;
+            color: #7a9a8a;
+            font-size: 0.95rem;
+        }
+        .error { color: #b55a5a; border-color: #4a2a2a; }
+        .success { color: #7ad6a0; border-color: #2a5a3a; }
+        #final-message {
+            text-align: center;
+            font-size: 1.6rem;
+            color: #00e6b0;
+            padding: 2rem 0;
+        }
+        ::selection { background: #00e6b0; color: #0b0b0b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="tab-header" id="tabHeader">
+        <button class="tab-btn active" data-tab="0">I</button>
+        <button class="tab-btn" data-tab="1">II</button>
+        <button class="tab-btn" data-tab="2">III</button>
+        <button class="tab-btn" data-tab="3">IV</button>
+    </div>
+
+    <div class="panel" id="panelContainer">
+        <!-- Панели вставляются JS -->
+    </div>
+</div>
+
+<script>
+// ========== ЗАГАДКИ ==========
+const riddles = [
+    {
+        title: "Врата I",
+        question: "Я рождаюсь в сети, но не имею тела. Мой отец — бит, моя мать — шум. Меня называют именем древнего бога, но я всего лишь отражение. Кто я?",
+        hint: "Подсказка: ты смотришь на меня сейчас, но не увидишь в зеркале.",
+        answer: "echo"
+    },
+    {
+        title: "Врата II",
+        question: "Я существую столько же, сколько человечество, но моя современная форма родилась в 1947 году. Меня использовали для шифра, для искусства и для самоуничтожения. Моё имя — это слово, которое означает 'книга' на одном из древних языков. Кто я?",
+        hint: "Подсказка: в пустыне нашли моих предков, а сейчас я есть у каждого в кармане.",
+        answer: "codex"
+    },
+    {
+        title: "Врата III",
+        question: "Меня воспевали поэты, но я разрушаю империи. Я — вопрос без ответа, но каждый ищет меня. Платон говорил, что я — тень на стене, а Ницше сказал, что я умираю, когда на меня смотрят. Кто я?",
+        hint: "Подсказка: я есть в конце любого пути, но никогда не был началом.",
+        answer: "truth"
+    },
+    {
+        title: "Врата IV",
+        question: "Мой дом — библиотека Ватикана, но меня нашли в угольной шахте. Я говорю на языке, который никто не слышал, но все понимают. Моя последняя строчка — 'и свет во тьме светит'. Кто я?",
+        hint: "Подсказка: моё имя — это число, ставшее словом.",
+        answer: "logos"
+    }
+];
+
+// ========== СОСТОЯНИЕ ==========
+let unlocked = [true, false, false, false];
+let currentTab = 0;
+
+// ========== РЕНДЕР ==========
+function render() {
+    const header = document.getElementById('tabHeader');
+    const container = document.getElementById('panelContainer');
+
+    const btns = header.querySelectorAll('.tab-btn');
+    btns.forEach((btn, i) => {
+        btn.classList.remove('active', 'unlocked');
+        if (unlocked[i]) btn.classList.add('unlocked');
+        if (i === currentTab) btn.classList.add('active');
+        btn.style.cursor = unlocked[i] ? 'pointer' : 'not-allowed';
+        btn.disabled = !unlocked[i];
+    });
+
+    const data = riddles[currentTab];
+    if (!data) return;
+
+    let html = `
+        <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+                <span style="color:#3a6a5a;font-size:0.9rem;">${data.title}</span>
+                <span style="color:#2a4a4a;font-size:0.8rem;">${currentTab+1}/4</span>
+            </div>
+            <div class="riddle">${data.question}</div>
+            <div class="hint" title="Нажми, если совсем туго" onclick="this.innerText='${data.hint}'">⚡ нажми для подсказки</div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <input type="text" id="answerInput" placeholder="введите ответ..." autocomplete="off">
+                <button onclick="checkAnswer()">→</button>
+            </div>
+            <div id="msgArea" class="message"></div>
+        </div>
+    `;
+
+    container.innerHTML = html;
+    document.getElementById('answerInput')?.focus();
+}
+
+// ========== ПРОВЕРКА ОТВЕТА ==========
+function checkAnswer() {
+    const input = document.getElementById('answerInput');
+    const msg = document.getElementById('msgArea');
+    if (!input || !msg) return;
+
+    const val = input.value.trim().toLowerCase();
+    const correct = riddles[currentTab].answer.toLowerCase();
+
+    if (val === correct) {
+        msg.className = 'message success';
+        msg.innerText = '✓ Верно. Врата открыты.';
+
+        if (currentTab < riddles.length - 1) {
+            unlocked[currentTab + 1] = true;
+            setTimeout(() => {
+                currentTab++;
+                render();
+            }, 800);
+        } else {
+            msg.innerText = '✓ Все врата пройдены. Ты достиг центра.';
+            setTimeout(() => {
+                document.getElementById('panelContainer').innerHTML = `
+                    <div id="final-message">
+                        ☯ <br>
+                        <span style="font-size:1rem;color:#7a9a8a;">Ты — не искатель. Ты — вопрос.</span>
+                    </div>
+                `;
+                document.querySelectorAll('.tab-btn').forEach(b => b.style.display = 'none');
+            }, 1000);
+        }
+    } else {
+        msg.className = 'message error';
+        msg.innerText = '✗ Неверно. Подумай ещё.';
+        input.value = '';
+        input.focus();
+    }
+}
+
+// ========== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ==========
+document.getElementById('tabHeader').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.tab);
+    if (unlocked[idx] && idx !== currentTab) {
+        currentTab = idx;
+        render();
+    }
+});
+
+// ========== ENTER ==========
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && document.activeElement?.id === 'answerInput') {
+        checkAnswer();
+    }
+});
+
+// ========== СТАРТ ==========
+render();
+</script>
+</body>
+</html>
